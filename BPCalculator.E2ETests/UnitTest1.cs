@@ -7,10 +7,10 @@ namespace BPCalculator.E2ETests;
 public class BloodPressureE2ETests : PageTest
 {
     [Theory]
-    [InlineData(145, 85, "High")]
-    [InlineData(125, 75, "PreHigh")]
-    [InlineData(100, 70, "Ideal")]
-    [InlineData(80, 50, "Low")]
+    [InlineData(145, 85, "High Blood Pressure")]
+    [InlineData(125, 75, "Pre-High Blood Pressure")]
+    [InlineData(100, 70, "Ideal Blood Pressure")]
+    [InlineData(80, 50, "Low Blood Pressure")]
     public async Task Should_Display_Correct_BP_Category(
         int systolic, int diastolic, string expectedCategory)
     {
