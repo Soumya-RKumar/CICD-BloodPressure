@@ -1,0 +1,27 @@
+﻿
+using Microsoft.Playwright;
+using Microsoft.Playwright.Xunit;
+
+namespace BPCalculator.E2ETests;
+
+public class BloodPressureE2ETests : PageTest
+{
+    [Theory]
+    [InlineData(145, 85, "High")]
+    [InlineData(125, 75, "PreHigh")]
+    [InlineData(100, 70, "Ideal")]
+    [InlineData(80, 50, "Low")]
+    public async Task Should_Display_Correct_BP_Category(
+        int systolic, int diastolic, string expectedCategory)
+    {
+        await Page.GotoAsync("http://localhost:5000");
+
+        await Page.Locator("#BP_Systolic").FillAsync(systolic.ToString());
+        await Page.Locator("#BP_Diastolic").FillAsync(diastolic.ToString());
+
+        await Page.Locator("input[type='submit']").ClickAsync();
+
+        await Expect(Page.Locator("body"))
+            .ToContainTextAsync(expectedCategory);
+    }
+}

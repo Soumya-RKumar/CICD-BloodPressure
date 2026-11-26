@@ -45,9 +45,32 @@ jobs:
       - name: Build solution
         run: dotnet build BPCalculator.sln --configuration Release --no-restore
 
+      - name: Install Playwright Chromium
+        run: pwsh BPCalculator.E2ETests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Start BP Calculator
+        run: |
+          nohup dotnet run --project BPCalculator/BPCalculator.csproj --configuration Release --no-build --urls http://localhost:5000 > app.log 2>&1 &
+          for i in {1..30}; do
+            if curl --silent --fail http://localhost:5000 > /dev/null; then
+              echo "BP Calculator is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "BP Calculator failed to start"
+          cat app.log
+          exit 1
+
       - name: Run tests and collect coverage
         run: dotnet test BPCalculator.sln --configuration Release --no-build --collect:"XPlat Code Coverage;Format=opencover,cobertura"
 
+      - name: Show application logs if tests fail
+        if: failure()
+        run: |
+          if [ -f app.log ]; then
+            cat app.log
+          fi
       - name: Install ReportGenerator
         run: |
           dotnet tool install --global dotnet-reportgenerator-globaltool
