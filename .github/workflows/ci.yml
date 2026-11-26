@@ -48,31 +48,42 @@ jobs:
       - name: Run tests and collect coverage
         run: dotnet test BPCalculator.sln --configuration Release --no-build --collect:"XPlat Code Coverage;Format=opencover,cobertura"
 
+      - name: Install ReportGenerator
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+
       - name: Check NuGet vulnerabilities
         run: dotnet list BPCalculator.sln package --vulnerable --include-transitive
 
-      - name: Enforce 80% line coverage
+      - name: Merge coverage reports
+        run: |
+          reportgenerator \
+            "-reports:**/coverage.cobertura.xml" \
+            "-targetdir:CoverageReport" \
+            "-reporttypes:Cobertura"
+
+      - name: Enforce 80% combined line coverage
         shell: pwsh
         run: |
-          $file = Get-ChildItem "./BPCalculator.Tests/TestResults" -Filter "coverage.cobertura.xml" -Recurse |
-                  Select-Object -First 1
+          $file = "./CoverageReport/Cobertura.xml"
 
-          if (-not $file) {
-              Write-Error "Coverage report not found"
+          if (-not (Test-Path $file)) {
+              Write-Error "Combined coverage report not found"
               exit 1
           }
 
-          [xml]$report = Get-Content $file.FullName
+          [xml]$report = Get-Content $file
           $coverage = [double]$report.coverage.'line-rate' * 100
 
-          Write-Host "Line coverage: $coverage%"
+          Write-Host "Combined line coverage: $coverage%"
 
           if ($coverage -lt 80) {
-              Write-Error "Coverage is below the required 80%"
+              Write-Error "Combined coverage is below 80%"
               exit 1
           }
 
-          Write-Host "Coverage requirement satisfied"
+          Write-Host "Combined coverage requirement satisfied"
       
       - name: Complete SonarQube analysis
         env:
