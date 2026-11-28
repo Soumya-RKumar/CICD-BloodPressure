@@ -73,11 +73,13 @@ jobs:
       - name: Run k6 ramping load test
         run: k6 run ./performance-tests/bp-ramping-load-test.js
 
-      - name: Show application logs if tests fail
-        if: failure()
+      - name: Display application telemetry logs
+        if: always()
         run: |
           if [ -f app.log ]; then
             cat app.log
+          else
+            echo "Application log file not found"
           fi
       - name: Install ReportGenerator
         run: |

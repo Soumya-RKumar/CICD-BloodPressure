@@ -1,5 +1,6 @@
 using BPCalculator.Pages;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BPCalculator.Tests;
 
@@ -9,7 +10,7 @@ public class BloodPressurePageTests
     public void OnPost_WhenSystolicIsLessThanDiastolic_ShouldAddModelError()
     {
         // Arrange
-        var pageModel = new BloodPressureModel
+        var pageModel = new BloodPressureModel(NullLogger<BloodPressureModel>.Instance)
         {
             BP = new BloodPressure
             {
@@ -30,7 +31,7 @@ public class BloodPressurePageTests
     public void OnPost_WhenSystolicIsGreaterThanDiastolic_ShouldBeValid()
     {
         // Arrange
-        var pageModel = new BloodPressureModel
+        var pageModel = new BloodPressureModel(NullLogger<BloodPressureModel>.Instance)
         {
             BP = new BloodPressure
             {
@@ -51,7 +52,7 @@ public class BloodPressurePageTests
     public void OnPost_WhenSystolicEqualsDiastolic_ShouldAddModelError()
     {
         // Arrange
-        var pageModel = new BloodPressureModel
+        var pageModel = new BloodPressureModel(NullLogger<BloodPressureModel>.Instance)
         {
             BP = new BloodPressure
             {
@@ -71,7 +72,7 @@ public class BloodPressurePageTests
     public void OnGet_ShouldSetDefaultBloodPressureValues()
     {
         // Arrange
-        var pageModel = new BloodPressureModel();
+        var pageModel = new BloodPressureModel(NullLogger<BloodPressureModel>.Instance);
 
         // Act
         pageModel.OnGet();

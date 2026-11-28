@@ -1,29 +1,48 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-
-// page model
+using Microsoft.Extensions.Logging;
 
 namespace BPCalculator.Pages
 {
     public class BloodPressureModel : PageModel
     {
-        [BindProperty]                              // bound on POST
-        public BloodPressure BP { get; set; }
+        private readonly ILogger<BloodPressureModel> _logger;
 
-        // setup initial data
-        public void OnGet()
+        public BloodPressureModel(ILogger<BloodPressureModel> logger)
         {
-            BP = new BloodPressure() { Systolic = 100, Diastolic = 60 };
+            _logger = logger;
         }
 
-        // POST, validate
+        [BindProperty]
+        public BloodPressure BP { get; set; }
+
+        public void OnGet()
+        {
+            _logger.LogInformation(
+                "BP calculator page requested: {PageName}", "Index");
+
+            BP = new BloodPressure()
+            {
+                Systolic = 100,
+                Diastolic = 60
+            };
+        }
+
         public IActionResult OnPost()
         {
-            // extra validation
+            _logger.LogInformation(
+                "BP calculator form submitted: {PageName}", "Index");
+
             if (!(BP.Systolic > BP.Diastolic))
             {
-                ModelState.AddModelError("", "Systolic must be greater than Diastolic");
+                _logger.LogWarning(
+                    "BP form validation failed: {ValidationRule}",
+                    "SystolicMustExceedDiastolic");
+
+                ModelState.AddModelError(
+                    "", "Systolic must be greater than Diastolic");
             }
+
             return Page();
         }
     }
