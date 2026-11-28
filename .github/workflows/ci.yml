@@ -65,6 +65,14 @@ jobs:
       - name: Run tests and collect coverage
         run: dotnet test BPCalculator.sln --configuration Release --no-build --collect:"XPlat Code Coverage;Format=opencover,cobertura"
 
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      - name: Run k6 ramping load test
+        run: k6 run ./performance-tests/bp-ramping-load-test.js
+
       - name: Show application logs if tests fail
         if: failure()
         run: |
