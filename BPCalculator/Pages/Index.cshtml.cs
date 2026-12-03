@@ -28,22 +28,34 @@ namespace BPCalculator.Pages
             };
         }
 
+
         public IActionResult OnPost()
         {
+            // Count every form submission
+            BloodPressureMetrics.RecordFormSubmission();
+
             _logger.LogInformation(
                 "BP calculator form submitted: {PageName}", "Index");
 
+            // Apply additional business validation
             if (!(BP.Systolic > BP.Diastolic))
             {
-                _logger.LogWarning(
-                    "BP form validation failed: {ValidationRule}",
-                    "SystolicMustExceedDiastolic");
-
                 ModelState.AddModelError(
                     "", "Systolic must be greater than Diastolic");
             }
 
+            // Count all submissions that fail validation
+            if (!ModelState.IsValid)
+            {
+                BloodPressureMetrics.RecordValidationFailure();
+
+                _logger.LogWarning(
+                    "BP form validation failed: {ValidationRule}",
+                    "InvalidSubmission");
+            }
+
             return Page();
         }
+
     }
 }

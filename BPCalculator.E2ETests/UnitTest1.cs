@@ -11,6 +11,7 @@ public class BloodPressureE2ETests : PageTest
     [InlineData(125, 75, "Pre-High Blood Pressure")]
     [InlineData(100, 70, "Ideal Blood Pressure")]
     [InlineData(80, 50, "Low Blood Pressure")]
+    [InlineData(80, 100, "Systolic must be greater than Diastolic")]
     public async Task Should_Display_Correct_BP_Category(
         int systolic, int diastolic, string expectedCategory)
     {
