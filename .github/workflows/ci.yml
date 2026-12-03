@@ -7,7 +7,8 @@ on:
   pull_request:
     branches:
       - main
-
+permissions:
+  contents: read
 jobs:
   build-and-test:
     name: Build and Test
@@ -122,3 +123,65 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+      - name: Publish application
+        run: dotnet publish BPCalculator/BPCalculator.csproj --configuration Release --no-restore --output ./publish
+
+      - name: Upload deployable package
+        uses: actions/upload-artifact@v7
+        with:
+          name: bpcalculator-publish
+          path: ./publish/
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy-production:
+    name: Deploy to Azure Production
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/bp-category-calculation'
+    runs-on: ubuntu-latest
+
+    environment:
+      name: production
+      url: https://bloodpressurecalculator-abdqeqdfe4gbepbf.polandcentral-01.azurewebsites.net
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download deployable package
+        uses: actions/download-artifact@v8
+        with:
+          name: bpcalculator-publish
+          path: ./publish
+
+      - name: Azure login using OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: BloodPressureCalculator
+          package: ./publish
+
+      - name: Verify deployed application
+        env:
+          APP_URL: https://bloodpressurecalculator-abdqeqdfe4gbepbf.polandcentral-01.azurewebsites.net
+        run: |
+          for attempt in {1..18}; do
+            if curl --silent --show-error --fail "$APP_URL" -o /tmp/bp-home.html; then
+              if grep -qiE 'blood pressure|systolic|diastolic' /tmp/bp-home.html; then
+                echo "Blood Pressure Calculator deployment verified"
+                exit 0
+              fi
+            fi
+            echo "Application not ready yet. Attempt $attempt of 18."
+            sleep 10
+          done
+          echo "Deployment smoke test failed"
+          exit 1
