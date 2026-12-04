@@ -25,4 +25,17 @@ public class BloodPressureE2ETests : PageTest
         await Expect(Page.Locator("body"))
             .ToContainTextAsync(expectedCategory);
     }
+    [Fact]
+    public async Task Should_Display_Pulse_Pressure()
+    {
+        await Page.GotoAsync("http://localhost:5000");
+
+        await Page.Locator("#BP_Systolic").FillAsync("120");
+        await Page.Locator("#BP_Diastolic").FillAsync("80");
+
+        await Page.Locator("input[type='submit']").ClickAsync();
+
+        await Expect(Page.Locator("#pulse-pressure"))
+            .ToContainTextAsync("40 mmHg");
+    }
 }

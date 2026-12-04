@@ -15,6 +15,7 @@ namespace BPCalculator.Pages
 
         [BindProperty]
         public BloodPressure BP { get; set; }
+        public bool HasSubmitted { get; private set; }
 
         public void OnGet()
         {
@@ -31,6 +32,7 @@ namespace BPCalculator.Pages
 
         public IActionResult OnPost()
         {
+            HasSubmitted = true;
             // Count every form submission
             BloodPressureMetrics.RecordFormSubmission();
 

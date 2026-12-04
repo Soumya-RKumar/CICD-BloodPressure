@@ -40,4 +40,19 @@ public class BloodPressureTests
         // Assert
         Assert.Equal(expectedCategory, actualCategory);
     }
+    [Theory]
+    [InlineData(120, 80, 40)]
+    [InlineData(145, 85, 60)]
+    [InlineData(80, 50, 30)]
+    public void PulsePressure_ShouldReturnExpectedDifference(
+        int systolic, int diastolic, int expected)
+    {
+        var bp = new BloodPressure
+        {
+            Systolic = systolic,
+            Diastolic = diastolic
+        };
+
+        Assert.Equal(expected, bp.PulsePressure);
+    }
 }

@@ -26,6 +26,8 @@ namespace BPCalculator
         [Range(DiastolicMin, DiastolicMax, ErrorMessage = "Invalid Diastolic Value")]
         public int Diastolic { get; set; }                      // mmHG
 
+        // Calculate pulse pressure
+        public int PulsePressure => Systolic - Diastolic;
         // calculate BP category
         public BPCategory Category
         {
